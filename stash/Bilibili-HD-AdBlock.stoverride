@@ -1,9 +1,9 @@
 # Experimental Stash port. Upstream JS is referenced, not redistributed.
 # Source: https://github.com/beckyeeky/bilibili-cleaner-loon
-name: 哔哩哔哩 HD 去广告 · 测试版
-desc: 针对 iPadOS 的六类广告，移植 bilibili-cleaner-loon 的响应规则。建议 Stash 5.0+（gRPC gzip）。与其他 B 站去广告覆写二选一。未进行 iPad 实机验证。
+name: 哔哩哔哩 HD 去广告 · 性能优先
+desc: 性能优先测试版：暂停视频详情及相关推荐响应重写，保留开屏、首页、搜索和动态等原有规则；gRPC 脚本超时缩短至 5 秒。视频页部分广告可能恢复。
 category: 去广告
-version: 0.1.0
+version: 0.1.1
 homepage: https://github.com/beckyeeky/bilibili-cleaner-loon
 http:
   mitm:
@@ -58,35 +58,21 @@ http:
     type: response
     require-body: true
     binary-mode: true
-    timeout: 15
+    timeout: 5
     argument: '{"cleanSplashAds":true,"cleanStartupAds":true,"cleanFeedAds":true,"cleanFeedPromotedVideos":true,"cleanVideoRelatedPromotedContent":true,"cleanVideoRelatedAds":true,"cleanVideoBannerAds":true,"cleanVideoUpGoodsAds":true,"cleanVideoRelatedLiveRecommendations":false,"cleanSearchDefaultWords":true,"cleanSearchTrending":false,"cleanSearchHistory":false,"cleanSearchDiscovery":true,"cleanSearchResultAds":true,"cleanSearchResultCreatorPromotions":true,"cleanSearchResultLiveRooms":false,"cleanSearchResultAggregationCards":false,"cleanDynamicUpRecommendations":"module","dynamicUpListDisplay":"show","cleanHomeGameButton":false,"cleanHomeTopTabs":false,"cleanBottomExtraButtons":false,"cleanMineCreationCenter":false,"cleanMineServices":false,"cleanReplyTopAds":false,"cleanLiveAds":false,"blockTrackers":false,"cleanTeenagersMode":false,"cleanInteractiveDanmaku":false,"deepFilter":false,"cleanVerticalVideos":false,"notifyRemove":false,"notifyFilter":false,"notifyPersonalization":false,"logLevel":"info"}'
   - match: ^https://(?:grpc\.biliapi\.net|app\.bilibili\.com)(?::443)?/bilibili\.polymer\.app\.search\.v1\.Search/SearchAll(?:\?|$)
     name: bili-hd-cleaner
     type: response
     require-body: true
     binary-mode: true
-    timeout: 15
+    timeout: 5
     argument: '{"cleanSplashAds":true,"cleanStartupAds":true,"cleanFeedAds":true,"cleanFeedPromotedVideos":true,"cleanVideoRelatedPromotedContent":true,"cleanVideoRelatedAds":true,"cleanVideoBannerAds":true,"cleanVideoUpGoodsAds":true,"cleanVideoRelatedLiveRecommendations":false,"cleanSearchDefaultWords":true,"cleanSearchTrending":false,"cleanSearchHistory":false,"cleanSearchDiscovery":true,"cleanSearchResultAds":true,"cleanSearchResultCreatorPromotions":true,"cleanSearchResultLiveRooms":false,"cleanSearchResultAggregationCards":false,"cleanDynamicUpRecommendations":"module","dynamicUpListDisplay":"show","cleanHomeGameButton":false,"cleanHomeTopTabs":false,"cleanBottomExtraButtons":false,"cleanMineCreationCenter":false,"cleanMineServices":false,"cleanReplyTopAds":false,"cleanLiveAds":false,"blockTrackers":false,"cleanTeenagersMode":false,"cleanInteractiveDanmaku":false,"deepFilter":false,"cleanVerticalVideos":false,"notifyRemove":false,"notifyFilter":false,"notifyPersonalization":false,"logLevel":"info"}'
   - match: ^https://(?:grpc\.biliapi\.net|app\.bilibili\.com)(?::443)?/bilibili\.app\.dynamic\.v2\.Dynamic/DynAll(?:\?|$)
     name: bili-hd-cleaner
     type: response
     require-body: true
     binary-mode: true
-    timeout: 15
-    argument: '{"cleanSplashAds":true,"cleanStartupAds":true,"cleanFeedAds":true,"cleanFeedPromotedVideos":true,"cleanVideoRelatedPromotedContent":true,"cleanVideoRelatedAds":true,"cleanVideoBannerAds":true,"cleanVideoUpGoodsAds":true,"cleanVideoRelatedLiveRecommendations":false,"cleanSearchDefaultWords":true,"cleanSearchTrending":false,"cleanSearchHistory":false,"cleanSearchDiscovery":true,"cleanSearchResultAds":true,"cleanSearchResultCreatorPromotions":true,"cleanSearchResultLiveRooms":false,"cleanSearchResultAggregationCards":false,"cleanDynamicUpRecommendations":"module","dynamicUpListDisplay":"show","cleanHomeGameButton":false,"cleanHomeTopTabs":false,"cleanBottomExtraButtons":false,"cleanMineCreationCenter":false,"cleanMineServices":false,"cleanReplyTopAds":false,"cleanLiveAds":false,"blockTrackers":false,"cleanTeenagersMode":false,"cleanInteractiveDanmaku":false,"deepFilter":false,"cleanVerticalVideos":false,"notifyRemove":false,"notifyFilter":false,"notifyPersonalization":false,"logLevel":"info"}'
-  - match: ^https://(?:grpc\.biliapi\.net|app\.bilibili\.com)(?::443)?/bilibili\.app\.view\.v1\.View/View(?:\?|$)
-    name: bili-hd-cleaner
-    type: response
-    require-body: true
-    binary-mode: true
-    timeout: 15
-    argument: '{"cleanSplashAds":true,"cleanStartupAds":true,"cleanFeedAds":true,"cleanFeedPromotedVideos":true,"cleanVideoRelatedPromotedContent":true,"cleanVideoRelatedAds":true,"cleanVideoBannerAds":true,"cleanVideoUpGoodsAds":true,"cleanVideoRelatedLiveRecommendations":false,"cleanSearchDefaultWords":true,"cleanSearchTrending":false,"cleanSearchHistory":false,"cleanSearchDiscovery":true,"cleanSearchResultAds":true,"cleanSearchResultCreatorPromotions":true,"cleanSearchResultLiveRooms":false,"cleanSearchResultAggregationCards":false,"cleanDynamicUpRecommendations":"module","dynamicUpListDisplay":"show","cleanHomeGameButton":false,"cleanHomeTopTabs":false,"cleanBottomExtraButtons":false,"cleanMineCreationCenter":false,"cleanMineServices":false,"cleanReplyTopAds":false,"cleanLiveAds":false,"blockTrackers":false,"cleanTeenagersMode":false,"cleanInteractiveDanmaku":false,"deepFilter":false,"cleanVerticalVideos":false,"notifyRemove":false,"notifyFilter":false,"notifyPersonalization":false,"logLevel":"info"}'
-  - match: ^https://(?:grpc\.biliapi\.net|app\.bilibili\.com)(?::443)?/bilibili\.app\.viewunite\.v1\.View/(?:View|RelatesFeed)(?:\?|$)
-    name: bili-hd-cleaner
-    type: response
-    require-body: true
-    binary-mode: true
-    timeout: 15
+    timeout: 5
     argument: '{"cleanSplashAds":true,"cleanStartupAds":true,"cleanFeedAds":true,"cleanFeedPromotedVideos":true,"cleanVideoRelatedPromotedContent":true,"cleanVideoRelatedAds":true,"cleanVideoBannerAds":true,"cleanVideoUpGoodsAds":true,"cleanVideoRelatedLiveRecommendations":false,"cleanSearchDefaultWords":true,"cleanSearchTrending":false,"cleanSearchHistory":false,"cleanSearchDiscovery":true,"cleanSearchResultAds":true,"cleanSearchResultCreatorPromotions":true,"cleanSearchResultLiveRooms":false,"cleanSearchResultAggregationCards":false,"cleanDynamicUpRecommendations":"module","dynamicUpListDisplay":"show","cleanHomeGameButton":false,"cleanHomeTopTabs":false,"cleanBottomExtraButtons":false,"cleanMineCreationCenter":false,"cleanMineServices":false,"cleanReplyTopAds":false,"cleanLiveAds":false,"blockTrackers":false,"cleanTeenagersMode":false,"cleanInteractiveDanmaku":false,"deepFilter":false,"cleanVerticalVideos":false,"notifyRemove":false,"notifyFilter":false,"notifyPersonalization":false,"logLevel":"info"}'
 script-providers:
   bili-hd-cleaner:
