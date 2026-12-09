@@ -1,0 +1,34 @@
+name: 哔哩哔哩 HD · 只读接口诊断
+desc: 仅记录 API 路径、HTTP 状态和响应类型，不读取响应体、不打印查询参数、Cookie 或 Token。排查时单独使用，完成后禁用。
+category: 调试
+version: 0.1.0
+http:
+  mitm:
+  - app.bilibili.com
+  - api.bilibili.com
+  - grpc.biliapi.net
+  - app.biliapi.net
+  - api.biliapi.net
+  - app.biliapi.com
+  - api.biliapi.com
+  - api.vc.bilibili.com
+  script:
+  - match: ^https://(?:app\.bilibili\.com|api\.bilibili\.com|grpc\.biliapi\.net|(?:app|api)\.biliapi\.(?:com|net)|api\.vc\.bilibili\.com)(?::443)?/(?:x/|bilibili\.|dynamic_svr/|search_svr/)
+    name: bili-hd-probe
+    type: response
+    require-body: false
+    timeout: 5
+script-providers:
+  bili-hd-probe:
+    payload: |
+      // Read-only diagnostic. Does not modify request or response.
+      try {
+        const path = String($request.url || "").split(/[?#]/, 1)[0];
+        const headers = $response.headers || {};
+        const ctKey = Object.keys(headers).find(k => k.toLowerCase() === "content-type");
+        const contentType = ctKey ? String(headers[ctKey]).split(";")[0] : "unknown";
+        console.log("[BiliHD-Probe] " + path + " | status=" + String($response.status || "?") + " | type=" + contentType);
+      } catch (_) {
+        console.log("[BiliHD-Probe] Unable to read metadata");
+      }
+      $done({});
