@@ -1,7 +1,25 @@
-// Bilibili HD legacy View narrow ad filter, v0.1.2 experimental.
+// Bilibili HD legacy View narrow ad filter, v0.1.3 experimental.
 // Field layout and ad signatures checked against beckyeeky/bilibili-cleaner-loon.
 // No network access, persistent storage, keyword scans, or response content logs.
-function filterLegacyView(response, utils, log, done) {
+function rewriteHeaders(response, request, size) {
+  const h={...(response.headers||{})}, q=request.headers||{};
+  const key=(obj,name)=>Object.keys(obj).find(k=>k.toLowerCase()===name);
+  const get=(obj,name)=>{const k=key(obj,name);return k===undefined?"":String(obj[k]);};
+  const ua=get(q,"user-agent"), engine=get(q,"x-bili-moss-engine-type");
+  const statusKey=key(h,"grpc-status"), existing=get(h,"grpc-status");
+  const lenKey=key(h,"content-length");
+  if(lenKey!==undefined)h[lenKey]=String(size);
+  let added=false;
+  // Biliverse documents this compatibility requirement for the HD MOSS engine.
+  // Only on a successfully parsed and modified HTTP 200 response, and never
+  // overwrite a server-provided status or add success to an explicit error.
+  if(/bili-hd2\//i.test(ua)&&engine==="1"&&statusKey===undefined&&
+     Number(response.status)===200&&!get(h,"grpc-message")&&!get(h,"grpc-status-details-bin")){
+    h["grpc-status"]="0";added=true;
+  }
+  return {headers:h,added,hd:/bili-hd2\//i.test(ua),engine1:engine==="1",hadStatus:statusKey!==undefined};
+}
+function filterLegacyView(response, request, utils, log, done) {
   const started=Date.now();
   const MAX=4*1024*1024;
   function bytes(v) {
@@ -82,10 +100,12 @@ function filterLegacyView(response, utils, log, done) {
       out.set(body.subarray(from),to);
       // A zero compression flag denotes an uncompressed message even when
       // grpc-encoding advertises gzip. Leave gRPC metadata and other fields intact.
-      patch={body:out};
+      const fixed=rewriteHeaders(response,request,out.length);
+      patch={body:out,headers:fixed.headers};
+      log("[BiliHD-ViewLite v0.1.3] hd="+fixed.hd+" engine1="+fixed.engine1+" hadStatus="+fixed.hadStatus+" addedStatus="+fixed.added+" originalBytes="+raw.length+" newBytes="+out.length);
       log("[BiliHD-ViewLite] removed related="+removed10+" standalone="+removed41+" ms="+(Date.now()-started));
     } else log("[BiliHD-ViewLite] no matching ads; original response kept ms="+(Date.now()-started));
   }catch(e){log("[BiliHD-ViewLite] unchanged: "+String(e.message||e));}
   return done(patch);
 }
-filterLegacyView($response, typeof $utils === 'undefined' ? null : $utils, s => console.log(s), p => $done(p));
+filterLegacyView($response, $request, typeof $utils === 'undefined' ? null : $utils, s => console.log(s), p => $done(p));
