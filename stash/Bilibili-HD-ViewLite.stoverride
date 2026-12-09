@@ -1,7 +1,7 @@
 name: 哔哩哔哩 HD · 视频页轻量去广告
-desc: v0.1.2 实验扩展，配合性能优先主覆写 0.1.1 使用。仅匹配 HD 旧版 View，检查字段 10 和 41 的明确广告标记。异常原样放行。若加载变慢，单独关闭此扩展。
+desc: v0.1.3 gRPC 兼容性实验扩展，配合性能优先主覆写 0.1.1 使用。仅匹配 HD 旧版 View，检查字段 10 和 41 的明确广告标记。异常原样放行。若加载变慢，单独关闭此扩展。
 category: 去广告
-version: 0.1.2
+version: 0.1.3
 http:
   mitm:
   - grpc.biliapi.net
@@ -15,5 +15,5 @@ http:
     timeout: 2
 script-providers:
   bili-hd-view-lite:
-    url: https://raw.githubusercontent.com/knownothing12138/mdpic/40c456a4212621f77f934351f3138eab10d342b7/stash/Bilibili-HD-ViewLite.js
+    url: https://raw.githubusercontent.com/knownothing12138/mdpic/943cf7201b8a35f09d204aa44fdb967d192e27fd/stash/Bilibili-HD-ViewLite.js
     interval: 86400
